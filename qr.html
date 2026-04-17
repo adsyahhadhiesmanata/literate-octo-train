@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>QR Love Ultimate Final</title>
+
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+
+  background: radial-gradient(circle at center,
+    #ffffff 0%,
+    #eaf6ff 20%,
+    #5aa9e6 55%,
+    #002545 100%
+  );
+}
+
+/* ✨ SPARKLE */
+.sparkle {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 6px white, 0 0 14px #66ccff;
+
+  opacity: 0;
+  animation: twinkle 2s infinite ease-in-out;
+}
+
+@keyframes twinkle {
+  0%   { opacity: 0; transform: scale(0.5); }
+  25%  { opacity: 1; transform: scale(1.3); }
+  50%  { opacity: 0.3; transform: scale(0.8); }
+  75%  { opacity: 1; transform: scale(1.5); }
+  100% { opacity: 0; transform: scale(0.5); }
+}
+
+/* ❤️ LOVE */
+.heart {
+  display: grid;
+  position: relative;
+  z-index: 2;
+}
+
+.pixel {
+  width: 8px;
+  height: 8px;
+  background: transparent;
+}
+
+.dark {
+  background: #001a33;
+}
+
+.light {
+  background: linear-gradient(135deg, #66ccff, #e6f2ff);
+}
+
+.glow {
+  box-shadow: 0 0 6px #66ccff, 0 0 12px #66ccff;
+}
+
+/* 🔳 QR */
+.qr-box {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  
+  width: 160px;
+  height: 160px;
+
+  background: #ffffff;
+  padding: 12px;
+  border-radius: 12px;
+
+  box-shadow: 0 0 30px rgba(255,255,255,0.7);
+
+  z-index: 5;
+}
+
+.qr-box img {
+  width: 100%;
+  height: 100%;
+}
+
+/* ✨ TEXT */
+.text {
+  position: absolute;
+  font-size: 16px;
+  font-weight: 500;
+  font-family: 'Segoe UI', 'Poppins', sans-serif;
+
+  background: linear-gradient(135deg, #66ccff, #e6f2ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  text-shadow: 0 0 6px rgba(102,204,255,0.6);
+
+  z-index: 10;
+  opacity: 0.9;
+}
+
+.top-text {
+  top: 20px;
+  left: 20px;
+}
+
+.bottom-text {
+  bottom: 20px;
+  left: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="sparkle" id="sparkle"></div>
+<div class="heart" id="heart"></div>
+
+<div class="qr-box">
+  <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=https://gagalbgtplss.youware.app/">
+</div>
+
+<!-- ✨ TEXT -->
+<div class="text top-text">hahaha jelek banget kan</div>
+<div class="text bottom-text">hargai pls kalau bisa nikmatin qrnya dulu</div>
+
+<script>
+const heartMap = [
+"000000011111000001111100000000",
+"000001111111111111111111000000",
+"000011111111111111111111100000",
+"000111111111111111111111110000",
+"001111111111111111111111111000",
+"011111111111111111111111111100",
+"011111111111111111111111111100",
+"011111111111111111111111111100",
+"001111111111111111111111111000",
+"000111111111111111111111110000",
+"000011111111111111111111100000",
+"000001111111111111111111000000",
+"000000111111111111111110000000",
+"000000011111111111111100000000",
+"000000001111111111111000000000",
+"000000000111111111110000000000",
+"000000000011111111100000000000",
+"000000000001111111000000000000",
+"000000000000111110000000000000",
+"000000000000011100000000000000",
+"000000000000001000000000000000"
+];
+
+const scale = 2;
+const container = document.getElementById("heart");
+
+const width = heartMap[0].length * scale;
+const height = heartMap.length * scale;
+
+container.style.gridTemplateColumns = `repeat(${width}, 8px)`;
+container.style.gridTemplateRows = `repeat(${height}, 8px)`;
+
+// center
+const centerX = width / 2;
+const centerY = height / 2;
+
+const innerRadius = width * 0.18;
+const fadeRadius = width * 0.28;
+
+for (let y = 0; y < heartMap.length; y++) {
+  for (let sy = 0; sy < scale; sy++) {
+    for (let x = 0; x < heartMap[y].length; x++) {
+      for (let sx = 0; sx < scale; sx++) {
+
+        const div = document.createElement("div");
+        div.classList.add("pixel");
+
+        const gx = x * scale + sx;
+        const gy = y * scale + sy;
+
+        if (heartMap[y][x] === "1") {
+
+          const dx = gx - centerX;
+          const dy = gy - centerY;
+          const dist = Math.sqrt(dx*dx + dy*dy);
+
+          if (dist < innerRadius) {
+            div.style.background = "#ffffff";
+          }
+
+          else if (dist < fadeRadius) {
+            let t = (dist - innerRadius) / (fadeRadius - innerRadius);
+            let opacity = 1 - t;
+
+            div.style.background = `rgba(255,255,255,${opacity})`;
+
+            if (Math.random() > 0.6) {
+              div.style.boxShadow = "0 0 6px rgba(102,204,255,0.4)";
+            }
+          }
+
+          else {
+            let rand = Math.random();
+
+            if (rand > 0.7) {
+              div.classList.add("light");
+              if (Math.random() > 0.5) div.classList.add("glow");
+            } else {
+              div.classList.add("dark");
+            }
+          }
+        }
+
+        container.appendChild(div);
+      }
+    }
+  }
+}
+
+// sparkle
+const sparkle = document.getElementById("sparkle");
+
+for (let i = 0; i < 140; i++) {
+  const star = document.createElement("div");
+  star.classList.add("star");
+
+  star.style.top = Math.random() * 100 + "%";
+  star.style.left = Math.random() * 100 + "%";
+
+  const size = Math.random() * 3 + 2;
+  star.style.width = size + "px";
+  star.style.height = size + "px";
+
+  star.style.animationDelay = Math.random() * 2 + "s";
+
+  sparkle.appendChild(star);
+}
+</script>
+
+</body>
+</html>
